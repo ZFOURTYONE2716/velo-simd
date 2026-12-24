@@ -1,0 +1,6 @@
+[package]
+name = "simd"
+version = "0.1.0"
+description = "SIMD-style vector helpers for Float and Int arrays."
+type = "lib"
+src = "src"

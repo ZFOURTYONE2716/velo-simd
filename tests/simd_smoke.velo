@@ -1,0 +1,29 @@
+import "../src/simd.velo" as simd
+
+dfn expect(ok: Bool, msg: Str) -> Unit:
+    if not ok:
+        panic(msg)
+    return
+
+let a: [Float] = [1.0, 2.0, 3.0, 4.0]
+let b: [Float] = [5.0, 6.0, 7.0, 8.0]
+let c = simd.fadd(a, b)
+expect(c[0] == 6.0 and c[3] == 12.0, "fadd")
+expect(simd.fdot(a, b) == 70.0, "fdot")
+expect(simd.fsum(a) == 10.0, "fsum")
+expect(simd.fscale(a, 2.0)[2] == 6.0, "fscale")
+expect(simd.fclamp_v([-1.0, 2.0, 9.0], 0.0, 5.0)[2] == 5.0, "fclamp")
+let ax = simd.faxpy(2.0, a, b)
+expect(ax[0] == 7.0, "faxpy")
+let x4 = simd.f32x4_splat(2.0)
+let y4 = simd.f32x4_splat(3.0)
+expect(simd.f32x4_dot(x4, y4) == 24.0, "f32x4 dot")
+expect(simd.f32x4_add(x4, y4).a == 5.0, "f32x4 add")
+let ia: [Int] = [1, 2, 3]
+let ib: [Int] = [4, 5, 6]
+expect(simd.iadd(ia, ib)[1] == 7, "iadd")
+expect(simd.imul(ia, ib)[2] == 18, "imul")
+expect(simd.idot(ia, ib) == 32, "idot")
+expect(simd.ixor([255], [15])[0] == 240, "ixor")
+expect(simd.isum(ia) == 6, "isum")
+println("simd smoke: PASS")

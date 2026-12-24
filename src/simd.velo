@@ -1,0 +1,224 @@
+// Velocodex SIMD-style vector helpers (pkg:simd).
+// Pure Velo with tight loops over [Float]/[Int] arrays. This is the portable
+// software backend; the API is shaped so a native SIMD backend can replace
+// these kernels without changing callers.
+
+struct F32x4:
+    a: Float
+    b: Float
+    c: Float
+    d: Float
+
+dfn _check2(a: Int, b: Int) -> Unit:
+    if a != b:
+        panic("simd: vector length mismatch")
+    return
+
+dfn fadd(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] + b[i])
+        i = i + 1
+    return out
+
+dfn fsub(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] - b[i])
+        i = i + 1
+    return out
+
+dfn fmul(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] * b[i])
+        i = i + 1
+    return out
+
+dfn fdiv(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] / b[i])
+        i = i + 1
+    return out
+
+dfn fscale(a: [Float], s: Float) -> [Float]:
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] * s)
+        i = i + 1
+    return out
+
+dfn faxpy(alpha: Float, x: [Float], y: [Float]) -> [Float]:
+    _check2(len(x), len(y))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(x):
+        push(out, alpha * x[i] + y[i])
+        i = i + 1
+    return out
+
+dfn fdot(a: [Float], b: [Float]) -> Float:
+    _check2(len(a), len(b))
+    var s = 0.0
+    var i = 0
+    while i < len(a):
+        s = s + a[i] * b[i]
+        i = i + 1
+    return s
+
+dfn fsum(a: [Float]) -> Float:
+    var s = 0.0
+    var i = 0
+    while i < len(a):
+        s = s + a[i]
+        i = i + 1
+    return s
+
+dfn fmean(a: [Float]) -> Float:
+    if len(a) == 0:
+        return 0.0
+    return fsum(a) / float(len(a))
+
+dfn fnorm(a: [Float]) -> Float:
+    return @sqrt(fdot(a, a))
+
+dfn fmin_v(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        if a[i] < b[i]:
+            push(out, a[i])
+        else:
+            push(out, b[i])
+        i = i + 1
+    return out
+
+dfn fmax_v(a: [Float], b: [Float]) -> [Float]:
+    _check2(len(a), len(b))
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        if a[i] > b[i]:
+            push(out, a[i])
+        else:
+            push(out, b[i])
+        i = i + 1
+    return out
+
+dfn fclamp_v(a: [Float], lo: Float, hi: Float) -> [Float]:
+    var out: [Float] = make_array(0, 0.0)
+    var i = 0
+    while i < len(a):
+        var v = a[i]
+        if v < lo:
+            v = lo
+        if v > hi:
+            v = hi
+        push(out, v)
+        i = i + 1
+    return out
+
+dfn ffill(n: Int, v: Float) -> [Float]:
+    return make_array(n, v)
+
+dfn f32x4_splat(v: Float) -> F32x4:
+    return F32x4(v, v, v, v)
+
+dfn f32x4_add(a: F32x4, b: F32x4) -> F32x4:
+    return F32x4(a.a + b.a, a.b + b.b, a.c + b.c, a.d + b.d)
+
+dfn f32x4_mul(a: F32x4, b: F32x4) -> F32x4:
+    return F32x4(a.a * b.a, a.b * b.b, a.c * b.c, a.d * b.d)
+
+dfn f32x4_dot(a: F32x4, b: F32x4) -> Float:
+    return a.a * b.a + a.b * b.b + a.c * b.c + a.d * b.d
+
+dfn iadd(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] + b[i])
+        i = i + 1
+    return out
+
+dfn isub(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] - b[i])
+        i = i + 1
+    return out
+
+dfn imul(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] * b[i])
+        i = i + 1
+    return out
+
+dfn iand(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] & b[i])
+        i = i + 1
+    return out
+
+dfn ior(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] | b[i])
+        i = i + 1
+    return out
+
+dfn ixor(a: [Int], b: [Int]) -> [Int]:
+    _check2(len(a), len(b))
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] ^ b[i])
+        i = i + 1
+    return out
+
+dfn isum(a: [Int]) -> Int:
+    var s = 0
+    var i = 0
+    while i < len(a):
+        s = s + a[i]
+        i = i + 1
+    return s
+
+dfn idot(a: [Int], b: [Int]) -> Int:
+    _check2(len(a), len(b))
+    var s = 0
+    var i = 0
+    while i < len(a):
+        s = s + a[i] * b[i]
+        i = i + 1
+    return s
+
+dfn iscale(a: [Int], s: Int) -> [Int]:
+    var out: [Int] = make_array(0, 0)
+    var i = 0
+    while i < len(a):
+        push(out, a[i] * s)
+        i = i + 1
+    return out
