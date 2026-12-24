@@ -1,0 +1,36 @@
+// Native x64 SIMD intrinsics for Float64 buffers (raw Ptr + element count).
+// Call inside an unlock-memory-partial block. `simd_*` uses AVX2 (4 doubles
+// per iteration); `sse_*` uses SSE2 (2 doubles per iteration). Both fall back
+// to scalar SSE2 for the tail.
+
+dfn add_f64(dst: Ptr, a: Ptr, b: Ptr, n: Int) -> Unit:
+    [unlock-memory-partial]:
+        @simd_add_f64(dst, a, b, n)
+
+dfn mul_f64(dst: Ptr, a: Ptr, b: Ptr, n: Int) -> Unit:
+    [unlock-memory-partial]:
+        @simd_mul_f64(dst, a, b, n)
+
+dfn dot_f64(a: Ptr, b: Ptr, n: Int) -> Float:
+    [unlock-memory-partial]:
+        return @simd_dot_f64(a, b, n)
+
+dfn sum_f64(a: Ptr, n: Int) -> Float:
+    [unlock-memory-partial]:
+        return @simd_sum_f64(a, n)
+
+dfn sse_add_f64(dst: Ptr, a: Ptr, b: Ptr, n: Int) -> Unit:
+    [unlock-memory-partial]:
+        @sse_add_f64(dst, a, b, n)
+
+dfn sse_mul_f64(dst: Ptr, a: Ptr, b: Ptr, n: Int) -> Unit:
+    [unlock-memory-partial]:
+        @sse_mul_f64(dst, a, b, n)
+
+dfn sse_dot_f64(a: Ptr, b: Ptr, n: Int) -> Float:
+    [unlock-memory-partial]:
+        return @sse_dot_f64(a, b, n)
+
+dfn sse_sum_f64(a: Ptr, n: Int) -> Float:
+    [unlock-memory-partial]:
+        return @sse_sum_f64(a, n)

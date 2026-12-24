@@ -46,3 +46,6 @@ let v = simd.fscale(a, 2.0)
 - `isum`, `idot`, `iscale`
 
 All element-wise binary operations require equal lengths and panic on mismatch.
+## Native x64 SIMD
+
+Import `pkg:simd/native` for compiler intrinsics: `sum_f64`, `dot_f64`, `add_f64`, `mul_f64` (AVX2, 4 doubles/iteration) and `sse_*` variants (SSE2, 2 doubles/iteration). Buffers are raw `Ptr` plus element count and calls belong inside an `unlock-memory-partial` block. These native intrinsics are x64-only; the original software kernels remain portable.
