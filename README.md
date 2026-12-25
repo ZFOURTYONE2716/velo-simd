@@ -14,7 +14,7 @@ or:
 
 ```toml
 [dependencies]
-simd = "github:ZFOURTYONE2716/velo-simd"
+simd = "github:velocodex-dev/velo-simd"
 ```
 
 ## Usage
